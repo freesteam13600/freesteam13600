@@ -1,0 +1,29 @@
+name: Heartbeat
+on:
+  schedule:
+    - cron: "0 12 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signaler que je suis vivant
+        run: |
+          LINE="> 🛰️ dernière transmission : $(date -u +'%Y-%m-%d à %H:%M') UTC"
+          if grep -q "dernière transmission :" README.md; then
+            sed -i "s|> 🛰️ dernière transmission.*|$LINE|" README.md
+          else
+            echo "$LINE" >> README.md
+          fi
+      - name: Commiter la preuve de vie
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || git commit -m "heartbeat: preuve de vie hebdomadaire"
+          git push
